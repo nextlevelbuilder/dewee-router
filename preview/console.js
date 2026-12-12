@@ -238,10 +238,10 @@ function overview() {
   const bars = buckets
     .map(
       (v, i) =>
-        `<rect x="${i * 40 + 4}" y="${130 - (v / max) * 110}" width="26" height="${(v / max) * 110}" rx="3" fill="${i === 11 ? "#d8f6b4" : "#82bba2"}"><title>${v} requests</title></rect>`,
+        `<rect x="${i * 40 + 4}" y="${130 - (v / max) * 110}" width="26" height="${(v / max) * 110}" rx="3" fill="${i === 11 ? "var(--accent-ink)" : "var(--accent)"}"><title>${v} requests</title></rect>`,
     )
     .join("");
-  return `<div class="stats">${metric("Requests", data.length, "Selected window")}${metric("Completed", Math.round((done / data.length) * 100) + "%", "Includes fallback success")}${metric("Fallbacks", data.filter((t) => t.outcome === "Fallback").length, "Reserve route served")}${metric("Connections", `${4 - paused.size} / 4`, "Available in demo")}</div><div class="split">${panel("Request volume", `<svg class="plot" viewBox="0 0 480 145" preserveAspectRatio="none" role="img" aria-label="${enc(buckets.join(", "))} requests in 12 successive intervals"><path d="M0 30h480 M0 80h480 M0 130h480" stroke="#35443f" fill="none"/>${bars}</svg><div class="legend"><span>−${range} hours</span><span>Requests per ${range / 12}h</span><span>Now</span></div>`)}${panel(
+  return `<div class="stats">${metric("Requests", data.length, "Selected window")}${metric("Completed", Math.round((done / data.length) * 100) + "%", "Includes fallback success")}${metric("Fallbacks", data.filter((t) => t.outcome === "Fallback").length, "Reserve route served")}${metric("Connections", `${4 - paused.size} / 4`, "Available in demo")}</div><div class="split">${panel("Request volume", `<svg class="plot" viewBox="0 0 480 145" preserveAspectRatio="none" role="img" aria-label="${enc(buckets.join(", "))} requests in 12 successive intervals"><path d="M0 30h480 M0 80h480 M0 130h480" stroke="var(--rule)" fill="none"/>${bars}</svg><div class="legend"><span>−${range} hours</span><span>Requests per ${range / 12}h</span><span>Now</span></div>`)}${panel(
     "Operation mix",
     Object.keys(plans)
       .map((op) => {
