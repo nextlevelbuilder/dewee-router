@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Overview · Dewee Router</title>
+    <link rel="stylesheet" href="console.css" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <div class="shell">
+      <aside id="sidebar">
+        <div class="brand">
+          <i class="mark" aria-hidden="true"></i>Dewee<span>Router</span>
+        </div>
+        <nav id="navigation" aria-label="Console"></nav>
+        <div class="sidefoot">
+          <i class="dot"></i> Local workspace<br /><small
+            >Standalone · v1alpha1</small
+          >
+        </div>
+      </aside>
+      <div class="workspace">
+        <header>
+          <button
+            id="menu"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+          >
+            ☰</button
+          ><span>Workspace <b>/</b> Local router</span
+          ><button class="environment" data-action="view-states" aria-label="Offline demo display states"><i class="dot"></i> Offline demo</button>
+        </header>
+        <main id="content" tabindex="-1"></main>
+      </div>
+    </div>
+    <dialog id="detail" aria-labelledby="dialog-title">
+      <form method="dialog">
+        <button class="close" aria-label="Close details">×</button>
+      </form>
+      <div id="dialog-content"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <script src="console.js"></script>
+  </body>
+</html>
