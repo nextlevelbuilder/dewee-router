@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-The design baseline and HTML prototype are available now. Implementation starts from the approved in-tree source and uses the [delivery epic](https://github.com/nextlevelbuilder/dewee-router/issues/1). Milestones are dependency-based. Dates, individual assignees and public license require owner decisions.
+The design baseline and HTML prototype are available now. Implementation starts from the approved in-tree source and uses the [delivery epic](https://github.com/nextlevelbuilder/dewee-router/issues/1). Milestones are dependency-based. Code is distributed under Apache-2.0.
 
 | Milestone | Work | Exit evidence |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ The design baseline and HTML prototype are available now. Implementation starts 
 
 Extract the staged router subtree using an owner-reviewed allowlist and record its source revision. Preserve attributable notices and independent module path. Review licensing before release.
 
-**Depends on** Owner review and upstream #3526. **Exit evidence** An external Go program builds without importing the monorepo. Dependency and history audits cover every exported artifact. Record the license decision and keep private material outside the release. [Implementation issue #2](https://github.com/nextlevelbuilder/dewee-router/issues/2)
+**Depends on** Owner approval and provenance review. **Exit evidence** An external Go program builds without importing the monorepo. Dependency and history audits cover every exported artifact. Record the license decision and keep private material outside the release. [Implementation issue #2](https://github.com/nextlevelbuilder/dewee-router/issues/2)
 
 ### Qualify the embedded engine and standalone distribution
 
@@ -64,7 +64,7 @@ Create release CI for the module, binary and container with versioned compatibil
 
 Coordinate with upstream Gateway owners. Use existing permitted provider-switch boundaries and consent controls. Compare incumbent and challenger with known cache/price coverage.
 
-**Depends on** Usage and trace evidence; upstream Gateway integration. **Exit evidence** Evidence records revision, coverage, task success, all-in cost and p95. Verify shadow never alters live dispatch. Use upstream #2504 thresholds; keep separate from OSS release gates. [Implementation issue #10](https://github.com/nextlevelbuilder/dewee-router/issues/10)
+**Depends on** Usage and trace evidence; upstream Gateway integration. **Exit evidence** Evidence records revision, coverage, task success, all-in cost and p95. Verify shadow never alters live dispatch. Evaluate against documented workload thresholds independently of OSS release gates. [Implementation issue #10](https://github.com/nextlevelbuilder/dewee-router/issues/10)
 
 ## Rollback and coordination
 

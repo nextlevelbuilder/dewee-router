@@ -2,7 +2,7 @@
 
 An embeddable Go inference engine with a standalone server for operators who bring their own providers. The host approves the routes. The engine executes each attempt within those permissions and reports what happened.
 
-This repository contains the [free chat preset](free-chat.md), extraction design, implementation backlog and interactive operator-console preview. The inference engine is staged in the Dewee monorepo. Production integration, live-provider qualification, licensing and public distribution have separate acceptance gates.
+The Go library and standalone server share a [free chat preset](free-chat.md) and a scoped BYOK contract. The console below is a design preview.
 
 ## Explore the console
 
@@ -23,4 +23,4 @@ Open **Offline demo** in the header to preview loading, empty, stale, denied and
 - [Design system and UI delivery contract](design-system.md)
 - [Roadmap and implementation work packages](roadmap.md)
 
-The design baseline comes from [Dewee ADR-035](https://github.com/nextlevelbuilder/dewee/blob/8a615ad9/docs/adr/adr-035-dewee-router-oss.md), [extraction epic](https://github.com/nextlevelbuilder/dewee/issues/3526) and [adaptive routing decisions](https://github.com/nextlevelbuilder/dewee/issues/2504). Private upstream links require access.
+See the [architecture decisions](adr/README.md) and [public roadmap](roadmap.md).
