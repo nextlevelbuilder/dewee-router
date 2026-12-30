@@ -1,0 +1,30 @@
+{
+  "listen_addr": "127.0.0.1:8080",
+  "privacy_mode": "strict",
+  "api_keys": [
+    {
+      "id": "starter",
+      "scope_id": "starter",
+      "key_env": "DEWEE_ROUTER_API_KEY",
+      "allowed_routes": ["starter"],
+      "requests_per_minute": 12,
+      "max_concurrent": 2,
+      "max_tokens": 100000
+    }
+  ],
+  "routes": [
+    {
+      "id": "starter",
+      "preset": "dewee/free",
+      "provider_id": "openrouter",
+      "class": "aggregator",
+      "adapter_family": "openai_compat",
+      "api_base": "https://openrouter.ai/api/v1",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "default_model": "dewee/free",
+      "models": ["dewee/free"],
+      "operations": ["chat", "chat_stream"],
+      "timeout_seconds": 12
+    }
+  ]
+}

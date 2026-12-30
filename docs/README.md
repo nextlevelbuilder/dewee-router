@@ -2,7 +2,7 @@
 
 An embeddable Go inference engine with a standalone server for operators who bring their own providers. The host approves the routes. The engine executes each attempt within those permissions and reports what happened.
 
-This repository contains the extraction design, implementation backlog and interactive operator-console preview. The Go implementation is staged in the Dewee monorepo. Production integration, live-provider qualification, licensing and public distribution have separate acceptance gates.
+This repository contains the [free chat preset](free-chat.md), extraction design, implementation backlog and interactive operator-console preview. The inference engine is staged in the Dewee monorepo. Production integration, live-provider qualification, licensing and public distribution have separate acceptance gates.
 
 ## Explore the console
 
