@@ -1,0 +1,44 @@
+[
+  {
+    "name": "clean_business_text",
+    "mode": "balanced",
+    "payload": "{\"model\":\"gpt-4o-mini\",\"messages\":[{\"role\":\"user\",\"content\":\"Invoice INV-20261204-8899 due on 2026-12-04 for 150000 VND.\"}]}",
+    "expected_action": "allow",
+    "expected_categories": []
+  },
+  {
+    "name": "secret_api_key_blocked",
+    "mode": "balanced",
+    "payload": "{\"model\":\"gpt-4o-mini\",\"messages\":[{\"role\":\"user\",\"content\":\"Use token sk-proj-SyntheticFixtureKey1234567890abcd\"}]}",
+    "expected_action": "block",
+    "expected_categories": ["secret"]
+  },
+  {
+    "name": "vn_pii_redacted_in_balanced",
+    "mode": "balanced",
+    "payload": "{\"model\":\"gpt-4o-mini\",\"messages\":[{\"role\":\"user\",\"content\":\"Email synthetic.user@example.test, phone +84 912 345 678, CCCD: 079095001234\"}]}",
+    "expected_action": "redact",
+    "expected_categories": ["pii_email", "pii_phone", "pii_national_id"]
+  },
+  {
+    "name": "secret_in_protected_model_field_blocked",
+    "mode": "balanced",
+    "payload": "{\"model\":\"sk-proj-SyntheticFixtureKey1234567890abcd\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}",
+    "expected_action": "block",
+    "expected_categories": ["secret"]
+  },
+  {
+    "name": "pii_in_json_object_key_blocked",
+    "mode": "balanced",
+    "payload": "{\"model\":\"gpt-4o-mini\",\"metadata\":{\"synthetic.user@example.test\":\"label\"}}",
+    "expected_action": "block",
+    "expected_categories": ["pii_email"]
+  },
+  {
+    "name": "strict_rejects_trailing_json_garbage",
+    "mode": "strict",
+    "payload": "{\"model\":\"gpt-4o-mini\",\"messages\":[{\"role\":\"user\",\"content\":\"ok\"}]}{\"trailing\":\"payload\"}",
+    "expected_action": "block",
+    "expected_categories": []
+  }
+]

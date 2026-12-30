@@ -15,6 +15,10 @@
   "routes": [
     {
       "id": "starter",
+      "source": "starter",
+      "owner_id": "operator",
+      "account_id": "openrouter-starter",
+      "allow_dynamic_free": true,
       "preset": "dewee/free",
       "provider_id": "openrouter",
       "class": "aggregator",

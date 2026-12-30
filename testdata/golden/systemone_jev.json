@@ -1,0 +1,28 @@
+{
+  "model": "jev-1",
+  "answers": {
+    "needs_reply": {
+      "type": "noul",
+      "value": true,
+      "probability": 0.91
+    },
+    "urgency": {
+      "type": "score",
+      "value": "high",
+      "confidence": 0.87
+    },
+    "route_bucket": {
+      "type": "choice",
+      "value": "support",
+      "confidence": 0.94,
+      "distribution": {
+        "support": 0.94,
+        "sales": 0.06
+      }
+    }
+  },
+  "usage": {
+    "input_tokens": 140,
+    "output_tokens": 24
+  }
+}

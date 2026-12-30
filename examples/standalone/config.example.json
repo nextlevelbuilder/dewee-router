@@ -1,0 +1,41 @@
+{
+  "listen_addr": "127.0.0.1:8080",
+  "policy_version": "standalone-v1",
+  "privacy_mode": "balanced",
+  "cache_enabled": false,
+  "cache_ttl_seconds": 300,
+  "max_request_body_bytes": 1048576,
+  "api_keys": [
+    {
+      "id": "local-dev",
+      "scope_id": "local-workspace",
+      "key_env": "DEWEE_ROUTER_API_KEY",
+      "allowed_routes": ["openai-byok"],
+      "requests_per_minute": 60,
+      "max_concurrent": 8
+    }
+  ],
+  "routes": [
+    {
+      "id": "openai-byok",
+      "source": "workspace_byok",
+      "owner_id": "local-workspace",
+      "account_id": "openai-workspace",
+      "provider_id": "openai",
+      "class": "direct_api",
+      "adapter_family": "openai_compat",
+      "api_base": "https://api.openai.com/v1",
+      "api_key_env": "OPENAI_API_KEY",
+      "default_model": "gpt-4o-mini",
+      "models": ["gpt-4o-mini", "text-embedding-3-small"],
+      "operations": ["chat", "chat_stream", "embedding", "model_discovery"],
+      "embedding_space": {
+        "adapter_family": "openai_compat",
+        "canonical_model": "text-embedding-3-small",
+        "dimensions": 1536,
+        "metric": "cosine"
+      },
+      "timeout_seconds": 60
+    }
+  ]
+}
