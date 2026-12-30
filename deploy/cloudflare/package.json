@@ -1,0 +1,22 @@
+{
+  "name": "dewee-router-container",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "dev": "vite",
+    "deploy": "npm run build && cf deploy"
+  },
+  "engines": {
+    "node": ">=24.12"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.3",
+    "@cloudflare/workers-types": "5.20261227.1",
+    "cf": "1.4.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
+  }
+}
