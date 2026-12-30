@@ -193,6 +193,8 @@ func TestWholePlanRejectedBeforeFirstSecret(t *testing.T) {
 	}
 }
 
+const providerRefusal = `{"error":{"code":429,"message":"synthetic prompt user-secret","metadata":{"error_type":"rate_limit_exceeded","provider_code":"rate_limited"}}}`
+
 func TestBYOKFailureMatrix(t *testing.T) {
 	for _, source := range []contract.FundingSource{contract.FundingPersonal, contract.FundingWorkspace} {
 		for _, tc := range []struct {
@@ -206,6 +208,11 @@ func TestBYOKFailureMatrix(t *testing.T) {
 			{"credit", 402, "", "", false, false, contract.ErrInsufficientCredit},
 			{"consent", 403, "", "", false, false, contract.ErrForbidden},
 			{"account", 429, "", "{}", false, false, contract.ErrRateLimited},
+			{"guardrail", 429, "", strings.Replace(providerRefusal, `"metadata":{`, `"metadata":{"limit_source":"openrouter_guardrail_rate_limit",`, 1), true, false, contract.ErrRateLimited},
+			{"do not retry", 429, "", providerRefusal, true, false, contract.ErrRateLimited},
+			{"accepted failure", 200, "", providerRefusal, false, false, contract.ErrUnknownOutcome},
+			{"sse refusal", 200, "", "data: " + providerRefusal + "\n\n", true, false, contract.ErrUnknownOutcome},
+			{"partial then refusal", 200, "", `data: {"choices":[{"delta":{"content":"hi"}}]}` + "\n\ndata: " + providerRefusal + "\n\n", true, true, contract.ErrUnknownOutcome},
 			{"wait", 429, "20", `{"error":{"metadata":{"provider_name":"test"}}}`, false, false, contract.ErrRateLimited},
 			{"cooldown", 503, "invalid", "", false, false, contract.ErrUpstreamRefused},
 			{"ambiguous", 502, "", "", false, false, contract.ErrUnknownOutcome},
@@ -228,6 +235,9 @@ func TestBYOKFailureMatrix(t *testing.T) {
 						return nil, io.ErrUnexpectedEOF
 					}
 					resp := response(tc.status, tc.body)
+					if tc.name == "do not retry" {
+						resp.Header.Set("X-Should-Retry", "false")
+					}
 					if tc.retry != "" {
 						resp.Header.Set("Retry-After", tc.retry)
 					}
@@ -243,6 +253,9 @@ func TestBYOKFailureMatrix(t *testing.T) {
 				var typed *contract.TypedError
 				if !errors.As(err, &typed) || typed.Source != source || typed.Code != tc.code || typed.PartialOutput != tc.partial || typed.AllowsFallback() {
 					t.Fatalf("unexpected failure: %v", err)
+				}
+				if typed.DoNotRetry != (tc.name == "do not retry") {
+					t.Fatal("unexpected no-retry guidance")
 				}
 				if tc.name == "wait" && typed.RetryAfter != 20*time.Second {
 					t.Fatal("lost cooldown")
@@ -519,5 +532,43 @@ func BenchmarkBindFreePlan(b *testing.B) {
 		if err != nil || !reflect.DeepEqual(plan.Candidates[3].Model, freeroute.FinalModel) {
 			b.Fatal("bad plan")
 		}
+	}
+}
+
+func TestTypedProviderLimitAdvancesOnceBeforeOutput(t *testing.T) {
+	scope, plan, req := syntheticBinding(contract.FundingStarter)
+	var got proof
+	cfg := got.config(func(r *http.Request) (*http.Response, error) {
+		var body struct {
+			Model    string
+			Provider map[string]any
+		}
+		n := got.calls.Load()
+		if n > 2 || json.NewDecoder(r.Body).Decode(&body) != nil || body.Model != freeroute.Models()[n-1] {
+			t.Fatal("unexpected model or repeated attempt")
+		}
+		prefs, _ := json.Marshal(body.Provider)
+		expected, _ := json.Marshal(freeroute.Preferences())
+		if string(prefs) != string(expected) {
+			t.Fatal("free policy changed")
+		}
+		if n == 1 {
+			return response(429, providerRefusal), nil
+		}
+		return response(200, `data: {"model":"actual/model","choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}],"usage":{"cost":0}}`+"\n\ndata: [DONE]\n\n"), nil
+	})
+	out, err := NewEngine(cfg).ChatStream(t.Context(), scope, plan, req, nil)
+	if err != nil || out.Content != "ok" || out.Usage.Attempt != 2 || got.calls.Load() != 2 ||
+		got.managedCalls.Load() != 2 || got.budget.starter.Load() != 2 || got.budget.settled.Load() != 1 ||
+		got.budget.released.Load() != 1 || got.budget.holds.Load() != 0 {
+		t.Fatal("expected a fresh admission for the second candidate only")
+	}
+	targets := cfg.Egress.(*recordingAuthorizer).targets
+	if len(targets) != 2 || targets[0].CredentialRef != targets[1].CredentialRef || targets[0].Source != targets[1].Source {
+		t.Fatal("credential or source changed")
+	}
+	audit, err := json.Marshal(got.audit.events)
+	if err != nil || strings.Contains(string(audit), "user-secret") || strings.Contains(string(audit), "synthetic prompt") {
+		t.Fatal("upstream error leaked in audit")
 	}
 }

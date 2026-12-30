@@ -281,7 +281,7 @@ func ParseRetryAfter(header string) time.Duration {
 	if h == "" {
 		return 0
 	}
-	if secs, err := strconv.Atoi(h); err == nil && secs > 0 {
+	if secs, err := strconv.ParseUint(h, 10, 63); err == nil && secs <= (1<<63-1)/uint64(time.Second) {
 		return time.Duration(secs) * time.Second
 	}
 	if t, err := http.ParseTime(h); err == nil {

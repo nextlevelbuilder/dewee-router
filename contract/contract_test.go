@@ -151,6 +151,9 @@ func TestTypedErrorFallbackAndUnknownSemantics(t *testing.T) {
 	if (&TypedError{Code: ErrRateLimited}).AllowsFallback() {
 		t.Fatal("account rate limit must stop")
 	}
+	if (&TypedError{Code: ErrRateLimited, ProviderLimited: true, DoNotRetry: true}).AllowsFallback() {
+		t.Fatal("explicit no-retry directive must override provider attribution")
+	}
 	if !(&TypedError{Code: ErrRateLimited, ProviderLimited: true}).AllowsFallback() {
 		t.Fatal("pre-execution rate_limited refusal should allow fallback")
 	}

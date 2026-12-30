@@ -56,6 +56,26 @@ no automatic paid route. The four candidates share the operator's account
 limits. Each attempt uses quota. A user turn that calls tools can take more
 than one completion, so enforce a turn budget at the host too.
 
+For HTTP 429, the router checks the [provider error metadata](https://openrouter.ai/docs/api_reference/errors-and-debugging)
+before any output. A named upstream provider or the exact pair
+`error_type=rate_limit_exceeded` and `provider_code=rate_limited` can
+identify a provider refusal. `error_type` alone is shared with account
+limits. The router ignores message text and stops on conflicting, unknown,
+malformed or truncated evidence. An error inside HTTP 200 or an SSE stream
+never advances the plan, even before the first token.
+
+Use the following guidance for [rate limits](https://openrouter.ai/docs/api_reference/limits#handling-429-errors).
+
+* `TypedError.DoNotRetry` means the upstream said to change the request
+  before trying again. The standalone server sets `error.do_not_retry` and
+  `X-Should-Retry: false`. This takes precedence over wait advice.
+* `TypedError.RetryAfter` carries a positive delay from `Retry-After` or the
+  free account's `X-RateLimit-Reset` Unix timestamp in milliseconds. The
+  server rounds the delay up to whole seconds in `Retry-After`.
+* Missing guidance does not authorize a replay. The router never sleeps
+  and retries the same candidate. Each permitted next attempt goes through
+  the host's authorization and budget checks again.
+
 Every attempt requests compatible parameters, zero prompt, completion,
 request and image prices, no provider fallback, no data collection and ZDR.
 See [OpenRouter provider settings](https://openrouter.ai/docs/guides/routing/provider-selection).
