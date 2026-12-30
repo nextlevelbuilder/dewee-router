@@ -17,3 +17,4 @@ jobs:
           cache: false
       - run: sh scripts/verify.sh
       - run: docker build -t dewee-router:check .
+      - run: sh scripts/verify-docker.sh
