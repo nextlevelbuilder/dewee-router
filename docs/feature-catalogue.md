@@ -1,6 +1,6 @@
 # Feature catalogue
 
-The staged Go baseline and its compatibility evidence live in the [upstream matrix](https://github.com/nextlevelbuilder/dewee/blob/8a615ad9/router/COMPATIBILITY.md). The screens below define the standalone operator product. Every screen has an interactive offline implementation. Management endpoints, persistence and production identity are implementation backlog.
+See the [compatibility matrix](../COMPATIBILITY.md). The screens below define the standalone operator product. Every screen has an interactive offline implementation. Management endpoints, persistence and production identity are implementation backlog.
 
 ## Inference features
 

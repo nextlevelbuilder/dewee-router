@@ -4,7 +4,7 @@ Use the console to answer three questions quickly: what happened, what was allow
 
 ## Tokens and type
 
-The operator console uses the **Trống đồng · mực tím** system. The website defines the brand. The Dewee admin implementation adapts it for operator interfaces, including fixed type sizes, status foregrounds and shell dimensions. This preview includes a pinned copy of the [admin tokens](../preview/admin-tokens.css). Refresh it from the upstream file when the admin design system changes and verify shared values against the website. [Dewee admin source](https://github.com/nextlevelbuilder/dewee/blob/c061c355/apps/dewee-admin/src/styles/admin-tokens.css) · [Website tokens](https://github.com/nextlevelbuilder/dewee-web-v2/blob/8bd1aa73/src/styles/tokens.css)
+The operator console uses the **Trống đồng · mực tím** system. The website defines the brand. The Dewee admin implementation adapts it for operator interfaces, including fixed type sizes, status foregrounds and shell dimensions. This preview includes a pinned copy of the [admin tokens](../preview/admin-tokens.css). Check contrast in both themes whenever these tokens change.
 
 | Role | Tokens or assets |
 | --- | --- |

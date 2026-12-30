@@ -8,4 +8,4 @@
 
 **Trade-off.** This postpones claims about savings until task outcomes and pricing coverage exist. Synthetic request replay can identify changed decisions but cannot establish answer quality.
 
-**Verification.** Golden tests distinguish omitted usage, explicit zero, provider prefix read/write and full response-cache hit. For Gateway experiments use #2504's accepted outcome, cost, p95 and decision-overhead criteria, explicit consent and existing rollback. See [upstream decision](https://github.com/nextlevelbuilder/dewee/issues/2504).
+**Verification.** Golden tests distinguish omitted usage, explicit zero, provider prefix read/write and full response-cache hit. For Gateway experiments use the agreed outcome, cost, p95 and decision-overhead criteria, explicit consent and existing rollback.
