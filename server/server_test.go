@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/nextlevelbuilder/dewee-router/contract"
 )
@@ -366,5 +367,21 @@ func TestQARegressionsSSEThinkingToolCallsMultiTurnRouteAllowlistAndTokenBudget(
 	rOver, bOver := doPost("", `{"model":"gpt-4o-mini","messages":[{"role":"user","content":"one more"}]}`)
 	if rOver.StatusCode != http.StatusTooManyRequests || !strings.Contains(bOver, "budget_exceeded") {
 		t.Fatalf("expected 429 budget_exceeded after exhausting MaxTokens, got status=%d body=%s", rOver.StatusCode, bOver)
+	}
+}
+
+func TestFreeLimitRetryGuidance(t *testing.T) {
+	e := &contract.TypedError{Code: contract.ErrRateLimited, HTTPStatus: http.StatusTooManyRequests, RetryAfter: 1500 * time.Millisecond}
+	w := httptest.NewRecorder()
+	writeTypedError(w, e)
+	if w.Code != 429 || w.Header().Get("Retry-After") != "2" || strings.Contains(w.Body.String(), "do_not_retry") {
+		t.Fatal("unexpected rounded retry guidance")
+	}
+	e.DoNotRetry = true
+	w = httptest.NewRecorder()
+	writeTypedError(w, e)
+	if w.Code != 429 || w.Header().Get("X-Should-Retry") != "false" || w.Header().Get("Retry-After") != "" ||
+		!strings.Contains(w.Body.String(), `"do_not_retry":true`) {
+		t.Fatal("explicit no-retry must override wait advice")
 	}
 }

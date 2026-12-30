@@ -793,13 +793,17 @@ func toOpenAIChatWire(resp *contract.ChatResponse) map[string]any {
 func redactErrorPayload(err error) map[string]any {
 	var te *contract.TypedError
 	if errors.As(err, &te) {
-		return map[string]any{
+		payload := map[string]any{
 			"source":         te.Source,
 			"code":           te.Code,
 			"message":        te.Message,
 			"operation":      te.Operation,
 			"partial_output": te.PartialOutput,
 		}
+		if te.DoNotRetry {
+			payload["do_not_retry"] = true
+		}
+		return payload
 	}
 	return map[string]any{
 		"code":    contract.ErrInternal,
@@ -812,8 +816,11 @@ func writeTypedError(w http.ResponseWriter, err error) {
 	var te *contract.TypedError
 	if errors.As(err, &te) && te.HTTPStatus >= 400 && te.HTTPStatus <= 599 {
 		status = te.HTTPStatus
-		if te.RetryAfter > 0 {
-			secs := max(1, int(te.RetryAfter.Seconds()))
+		if te.DoNotRetry {
+			w.Header().Set("X-Should-Retry", "false")
+		} else if te.RetryAfter > 0 {
+			// Do not advertise a shorter wait than a millisecond reset requires.
+			secs := 1 + (te.RetryAfter-1)/time.Second
 			w.Header().Set("Retry-After", fmt.Sprintf("%d", secs))
 		}
 	}

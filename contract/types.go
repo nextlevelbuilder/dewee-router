@@ -395,16 +395,18 @@ const (
 // TypedError is the canonical redacted error type returned by Router OSS.
 // Messages must NEVER contain raw secrets, API keys, or unredacted sensitive payload values.
 type TypedError struct {
-	Source FundingSource `json:"source,omitempty"`
-	// StopFallback closes a normally retryable refusal (account limits, cooldown).
+	Source          FundingSource `json:"source,omitempty"`
 	ProviderLimited bool          `json:"-"` // explicit model/provider capacity refusal, never an account limit
-	StopFallback    bool          `json:"-"`
-	Code            ErrorCode     `json:"code"`
-	Message         string        `json:"message"`
-	HTTPStatus      int           `json:"http_status,omitempty"`
-	RetryAfter      time.Duration `json:"retry_after,omitempty"`
-	RouteID         string        `json:"route_id,omitempty"`
-	Operation       OperationKind `json:"operation,omitempty"`
+	StopFallback    bool          `json:"-"` // explicit stop for an otherwise retryable refusal
+	// DoNotRetry means the upstream explicitly forbade repeating the unchanged request.
+	// False does not imply that replay is safe.
+	DoNotRetry bool          `json:"do_not_retry,omitempty"`
+	Code       ErrorCode     `json:"code"`
+	Message    string        `json:"message"`
+	HTTPStatus int           `json:"http_status,omitempty"`
+	RetryAfter time.Duration `json:"retry_after,omitempty"`
+	RouteID    string        `json:"route_id,omitempty"`
+	Operation  OperationKind `json:"operation,omitempty"`
 	// PartialOutput is true when a streaming response already emitted data before failing.
 	PartialOutput bool `json:"partial_output,omitempty"`
 	// Cause is kept unserialized so internal error details cannot accidentally leak over JSON.
@@ -441,7 +443,7 @@ func (e *TypedError) IsUnknownOutcome() bool {
 // candidate. Privacy blocks, egress denials, auth failures, invalid inputs, embedding
 // space mismatches, unknown outcomes and partial streams NEVER trigger fallback.
 func (e *TypedError) AllowsFallback() bool {
-	if e == nil || e.PartialOutput || e.StopFallback || e.RetryAfter > 0 {
+	if e == nil || e.DoNotRetry || e.PartialOutput || e.StopFallback || e.RetryAfter > 0 {
 		return false
 	}
 	switch e.Code {

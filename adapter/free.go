@@ -78,30 +78,15 @@ func chatHTTPError(resp *http.Response, prep *PreparedRequest) *contract.TypedEr
 	if !prep.Route.FreeOnly {
 		return classifyHTTPError(resp, prep.SecretsToMask, prep.Route.RouteID, prep.Operation, false)
 	}
-	// Do not include upstream error text in a shared route's caller response.
-	// Explicit provider attribution can distinguish a capacity refusal from
-	// the account's shared 429. Never retry when the account is exhausted.
-	providerLimited := false
-	if resp.StatusCode == http.StatusTooManyRequests && resp.Header.Get("X-RateLimit-Remaining") != "0" {
-		var envelope struct {
-			Error struct {
-				Metadata struct {
-					Provider string `json:"provider_name"`
-				} `json:"metadata"`
-			} `json:"error"`
-		}
+	// The status classifier never forwards upstream errors. Only validated,
+	// pre-output refusals can advance within this preset.
+	out := classifyHTTPError(resp, nil, prep.Route.RouteID, prep.Operation, false)
+	stop := freeRetrySignals(resp.Header, out)
+	if resp.StatusCode == http.StatusTooManyRequests && !stop {
 		raw, truncated, err := ReadBounded(resp.Body, DefaultMaxErrorBodyBytes)
-		if err == nil && !truncated && json.Unmarshal(raw, &envelope) == nil {
-			name := strings.TrimSpace(envelope.Error.Metadata.Provider)
-			providerLimited = name != "" && !strings.EqualFold(name, "openrouter")
-		}
+		out.ProviderLimited = err == nil && !truncated && providerCapacity(raw)
 	}
-	// Reuse the adapter's status taxonomy without passing an error body.
-	empty := *resp
-	empty.Body = http.NoBody
-	out := classifyHTTPError(&empty, nil, prep.Route.RouteID, prep.Operation, false)
-	out.ProviderLimited = providerLimited
-	out.StopFallback = !freeroute.CanAdvance(resp.StatusCode, resp.Header.Get("Retry-After") != "", providerLimited)
+	out.StopFallback = !freeroute.CanAdvance(resp.StatusCode, stop, out.ProviderLimited)
 	if out.HTTPStatus < 400 {
 		out.HTTPStatus = http.StatusBadGateway
 	}
