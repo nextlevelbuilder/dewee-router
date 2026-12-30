@@ -60,7 +60,7 @@ Use separate configurations and scoped credentials for separate payers.
 
 Import `github.com/nextlevelbuilder/dewee-router/core` and supply verified
 authority, a scoped secret reader and privacy checks. The [Go example](examples/embedded/main.go)
-shows a workspace provider. Its live run can incur provider fees. Build it offline
+shows a personal BYOK provider. Its live run can incur provider fees. Build it offline
 with `(cd examples/embedded && go build -o /dev/null .)`.
 
 The host grants a set of opaque references for a specific principal, destination,
